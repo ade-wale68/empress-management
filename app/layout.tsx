@@ -1,0 +1,3 @@
+import './globals.css';
+export const metadata={title:'Empress Management | OnlyFans Creator Management',description:'Creator management, partnerships, and careers at Empress Management.',icons:{icon:'/empress.webp'}};
+export default function Layout({children}:{children:React.ReactNode}){return <html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html:`try{var theme=localStorage.getItem('empress-theme');document.documentElement.dataset.theme=theme==='dark'||theme==='light'?theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch{}`}}/></head><body>{children}</body></html>}
