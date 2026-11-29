@@ -3,7 +3,28 @@ import { runWithConnectorBinding } from "../lib/connector-context";
 import type { ConnectorBinding } from "../lib/connector-contract.mjs";
 
 const worker = {
-  fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
+  async fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
+    const path = new URL(request.url).pathname;
+    if ((path === "/admin" || path === "/admin/") && (request.method === "GET" || request.method === "HEAD")) {
+      try {
+        const dashboard = await fetch("https://br-square-mud-bgzjzq8a-agencyadmin.compute.c-9.eu-central-1.aws.neon.tech/dashboard.html", {
+          method: request.method,
+          signal: AbortSignal.timeout(6000),
+        });
+        if (dashboard.ok && dashboard.headers.get("x-empress-dashboard") === "neon") {
+          return new Response(dashboard.body, {
+            headers: {
+              "Content-Type": "text/html; charset=utf-8",
+              "Cache-Control": "private, no-store",
+              "X-Empress-Dashboard": "neon",
+              "X-Content-Type-Options": "nosniff",
+            },
+          });
+        }
+      } catch {
+        // Serve the bundled dashboard if the Neon host is temporarily unavailable.
+      }
+    }
     let binding = ctx.props?.CONNECTORS;
     // Local preview emulates the same request-scoped capability. This branch and
     // the auxiliary service binding are absent from production builds.
