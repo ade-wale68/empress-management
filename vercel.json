@@ -3,10 +3,9 @@
   "buildCommand": "node scripts/build-public.mjs",
   "installCommand": "npm ci --ignore-scripts",
   "outputDirectory": "dist-public",
+  "cleanUrls": true,
+  "trailingSlash": false,
   "redirects": [
     {"source": "/admin", "destination": "https://empress-management-studio.bigcarp16.chatgpt.site/admin", "permanent": false}
-  ],
-  "rewrites": [
-    {"source": "/:section(about|services|sourcing|careers|voices|book)", "destination": "/index.html"}
   ]
 }
