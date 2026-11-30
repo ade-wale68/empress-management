@@ -53,15 +53,19 @@ export default function Site({section}:{section:string}){
      document.removeEventListener('pointerdown', onOutside);
    };
  }, [open]);
- const contactLogos = <div className="contactRow" role="group" aria-label="Contact channels">
-   {contacts.map(([key, label]) => {
-     const href = contactHref(key, c[key]);
-     const icon = <i aria-hidden="true" style={{maskImage: `url(/contact/${key}.svg)`}}/>;
-     return href
-       ? <a key={key} href={href} aria-label={label} title={label}>{icon}</a>
-       : <span key={key} role="img" aria-label={label + ' contact coming soon'} title={label + ' contact coming soon'}>{icon}</span>;
-   })}
- </div>;
+ const activeContacts = contacts.flatMap(([key, label]) => {
+   const href = contactHref(key, c[key]);
+   return href ? [{key, label, href}] : [];
+ });
+ const contactLogos = activeContacts.length > 0 && (
+   <div className="contactRow" role="group" aria-label="Contact channels">
+     {activeContacts.map(({key, label, href}) => (
+       <a key={key} href={href} aria-label={label} title={label}>
+         <i aria-hidden="true" style={{maskImage: `url(/contact/${key}.svg)`}}/>
+       </a>
+     ))}
+   </div>
+ );
  const home=section==='home';
  const brand=<a className="brand" href="/"><img src={c.logo} alt=""/><span>{c.brand.split(' ')[0]}<small>{c.brand.split(' ').slice(1).join(' ')}</small></span></a>;
  const services=<div className="cards">{c.services.map((s,i)=><article className="card" key={i}><div className="icon"><Icon name={s.icon}/></div><h3>{s.title}</h3><p>{s.description}</p></article>)}</div>;
@@ -88,5 +92,5 @@ export default function Site({section}:{section:string}){
  {section==='careers'&&<><p className="lead">{c.careersIntro}</p><a className="outline" href="/sourcing#creator-application">Apply as a creator</a>{c.jobs.map((j,i)=><section className="panel" key={i}><small className="status">{j.status}</small><h2>{j.title}</h2><p>{j.description}</p>{j.status!=='Closed'&&<details><summary>{j.status==='Talent pool'?'Register interest':'Apply for this role'}</summary><Intake kind="application" role={j.title}/></details>}</section>)}</>}
  {section==='voices'&&<><p className="lead">{c.reviewsIntro}</p>{reviews.map((v,i)=><blockquote key={i}>“{v.note}”<cite>{v.name}</cite></blockquote>)}<section className="panel"><h2>Share your experience</h2><Intake kind="testimonial"/></section></>}
  </>}</main>}{err&&<div className="wrap" role="alert">Live content could not be loaded. Refresh to try again.</div>}
- <footer><div className="wrap foot">{brand}<div><a href="/sourcing">Creator sourcing</a><a href="/careers">Careers</a><a href="/voices">Testimonials</a><a href="/book">Appointments</a><a href="/admin">Admin</a></div></div><div className="wrap">{contactLogos}</div><div className="wrap fine">{c.footer}</div></footer></>
+ <footer><div className="wrap foot">{brand}<div><a href="/sourcing">Creator sourcing</a><a href="/careers">Careers</a><a href="/voices">Testimonials</a><a href="/book">Appointments</a><a href="/admin">Admin</a></div></div>{activeContacts.length > 0 && <div className="wrap">{contactLogos}</div>}<div className="wrap fine">{c.footer}</div></footer></>
 }
